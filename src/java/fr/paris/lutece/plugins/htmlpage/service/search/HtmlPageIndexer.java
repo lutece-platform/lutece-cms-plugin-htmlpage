@@ -39,6 +39,7 @@ import fr.paris.lutece.plugins.htmlpage.service.IHtmlPageService;
 import fr.paris.lutece.plugins.htmlpage.utils.HtmlPageUtil;
 import fr.paris.lutece.portal.business.page.Page;
 import fr.paris.lutece.portal.service.content.XPageAppService;
+import fr.paris.lutece.portal.service.i18n.I18nService;
 import fr.paris.lutece.portal.service.message.SiteMessageException;
 import fr.paris.lutece.portal.service.plugin.Plugin;
 import fr.paris.lutece.portal.service.plugin.PluginService;
@@ -54,6 +55,7 @@ import java.io.IOException;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
+import java.util.Locale;
 
 import org.apache.lucene.document.Document;
 import org.apache.lucene.document.Field;
@@ -77,6 +79,7 @@ public class HtmlPageIndexer implements SearchIndexer
     private static final String PROPERTY_INDEXER_VERSION = "htmlpage.indexer.version";
     private static final String PROPERTY_INDEXER_ENABLE = "htmlpage.indexer.enable";
     public static final String PROPERTY_INDEX_TYPE_PAGE = "htmlpage";
+    private static final String PROPERTY_TYPE_LABEL_HTMLPAGE = "htmlpage.search.type.htmlpage";
     private static final String PARAMETER_HTMLPAGE_ID = "htmlpage_id";
     private static final String JSP_SEARCH_HTMLPAGE = "jsp/site/Portal.jsp?page=htmlpage&query=";
     private static IHtmlPageService _htmlPageService = CDI.current().select(IHtmlPageService.class).get();
@@ -285,6 +288,20 @@ public class HtmlPageIndexer implements SearchIndexer
         listType.add( HtmlPageService.PLUGIN_NAME );
 
         return listType;
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    @Override
+    public String getTypeLabel( String strType, Locale locale )
+    {
+        if ( HtmlPageService.PLUGIN_NAME.equals( strType ) )
+        {
+            return I18nService.getLocalizedString( PROPERTY_TYPE_LABEL_HTMLPAGE, locale );
+        }
+
+        return SearchIndexer.super.getTypeLabel( strType, locale );
     }
 
     /**
