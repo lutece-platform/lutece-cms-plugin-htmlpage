@@ -178,7 +178,7 @@ public class HtmlPageSearchEngine implements SearchEngine
             result.setId( item.getId( ) );
 
             // the documents of the html pages carry no date
-            if ( item.getDate( ) != null )
+            if ( StringUtils.isNotBlank( item.getDate( ) ) )
             {
                 try
                 {

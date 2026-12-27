@@ -38,6 +38,15 @@ import java.lang.reflect.Method;
 import java.lang.reflect.Proxy;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.concurrent.CopyOnWriteArrayList;
+
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.core.LogEvent;
+import org.apache.logging.log4j.core.Logger;
+import org.apache.logging.log4j.core.appender.AbstractAppender;
+import org.apache.logging.log4j.core.config.Property;
+import org.apache.lucene.document.Document;
+import org.apache.lucene.document.StoredField;
 
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
@@ -45,6 +54,7 @@ import org.junit.jupiter.api.Test;
 import fr.paris.lutece.plugins.htmlpage.business.HtmlPage;
 import fr.paris.lutece.plugins.htmlpage.service.EnumStatus;
 import fr.paris.lutece.plugins.htmlpage.service.HtmlPageService;
+import fr.paris.lutece.portal.service.search.SearchItem;
 import fr.paris.lutece.portal.service.search.SearchResult;
 import fr.paris.lutece.portal.service.security.LuteceAuthentication;
 import fr.paris.lutece.portal.service.security.SecurityService;
@@ -97,6 +107,44 @@ public class HtmlPageSearchEngineVisibilityTest extends LuteceTestCase
         HtmlPage pageDisabled = create( "htmlpage search disabled", EnumStatus.disabled, "none" );
 
         assertTrue( filter( List.of( result( pageDisabled ) ), new MockHttpServletRequest( ) ).isEmpty( ) );
+    }
+
+    /**
+     * The pages are indexed with an empty date: it is no date, not a wrong one to write in the logs at each search
+     */
+    @Test
+    public void testPageIndexedWithAnEmptyDateIsNoError( ) throws Exception
+    {
+        Document document = new Document( );
+        document.add( new StoredField( SearchItem.FIELD_TITLE, "htmlpage search date" ) );
+        document.add( new StoredField( SearchItem.FIELD_DATE, "" ) );
+        List<String> listErrors = new CopyOnWriteArrayList<>( );
+        Logger logger = (Logger) LogManager.getLogger( "lutece.application" );
+        AbstractAppender appender = new AbstractAppender( "HtmlPageSearchEngineVisibilityTest", null, null, true, Property.EMPTY_ARRAY )
+        {
+            @Override
+            public void append( LogEvent event )
+            {
+                listErrors.add( event.getMessage( ).getFormattedMessage( ) );
+            }
+        };
+        appender.start( );
+        logger.addAppender( appender );
+        try
+        {
+            Method method = HtmlPageSearchEngine.class.getDeclaredMethod( "convertList", List.class );
+            method.setAccessible( true );
+            List<?> listResults = (List<?>) method.invoke( new HtmlPageSearchEngine( ), List.of( new SearchItem( document ) ) );
+
+            assertEquals( 1, listResults.size( ) );
+            assertNull( ( (SearchResult) listResults.get( 0 ) ).getDate( ) );
+            assertTrue( listErrors.isEmpty( ) );
+        }
+        finally
+        {
+            logger.removeAppender( appender );
+            appender.stop( );
+        }
     }
 
     @SuppressWarnings( "unchecked" )
