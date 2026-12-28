@@ -37,7 +37,8 @@ import java.sql.Timestamp;
 
 import fr.paris.lutece.portal.service.daemon.Daemon;
 import fr.paris.lutece.portal.service.datastore.DatastoreService;
-import fr.paris.lutece.portal.service.util.AppLogService;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 import jakarta.enterprise.inject.spi.CDI;
 
 import org.apache.commons.lang3.math.NumberUtils;
@@ -48,6 +49,7 @@ import org.apache.commons.lang3.math.NumberUtils;
  */
 public class HtmlPagePublicationDaemon extends Daemon
 {
+    private static final Logger LOGGER = LogManager.getLogger( );
     public static final String DAEMON_ID = "htmlPagePublicationDaemon";
     private static final String DATASTORE_KEY_LAST_RUN = "htmlpage.publicationDaemon.lastRun";
 
@@ -64,7 +66,7 @@ public class HtmlPagePublicationDaemon extends Daemon
         DatastoreService.setInstanceDataValue( DATASTORE_KEY_LAST_RUN, Long.toString( lNow ) );
 
         String strLog = nActions + " indexer action(s) queued for the HTML pages whose publication period started or ended";
-        AppLogService.debug( strLog );
+        LOGGER.debug( strLog );
         setLastRunLogs( strLog );
     }
 }

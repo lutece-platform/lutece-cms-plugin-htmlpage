@@ -119,7 +119,7 @@ public class HtmlPageSearchEngineVisibilityTest extends LuteceTestCase
         document.add( new StoredField( SearchItem.FIELD_TITLE, "htmlpage search date" ) );
         document.add( new StoredField( SearchItem.FIELD_DATE, "" ) );
         List<String> listErrors = new CopyOnWriteArrayList<>( );
-        Logger logger = (Logger) LogManager.getLogger( "lutece.application" );
+        Logger logger = (Logger) LogManager.getLogger( HtmlPageSearchEngine.class );
         AbstractAppender appender = new AbstractAppender( "HtmlPageSearchEngineVisibilityTest", null, null, true, Property.EMPTY_ARRAY )
         {
             @Override

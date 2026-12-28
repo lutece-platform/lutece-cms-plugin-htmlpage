@@ -36,7 +36,8 @@ package fr.paris.lutece.plugins.htmlpage.utils;
 import fr.paris.lutece.plugins.htmlpage.business.HtmlPage;
 import fr.paris.lutece.plugins.htmlpage.service.EnumStatus;
 import fr.paris.lutece.portal.service.security.SecurityService;
-import fr.paris.lutece.portal.service.util.AppLogService;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 import fr.paris.lutece.util.date.DateUtil;
 
 import java.sql.Timestamp;
@@ -54,6 +55,7 @@ import jakarta.servlet.http.HttpServletRequest;
  */
 public class HtmlPageUtil
 {
+    private static final Logger LOGGER = LogManager.getLogger( );
     // Constants
     private static final String EMPTY_STRING = "";
 
@@ -131,7 +133,7 @@ public class HtmlPageUtil
             } 
         	catch ( ParseException e )
             {
-                AppLogService.error( "Erreur lors de la tentative de parse de la date {}", strDate, e );
+                LOGGER.debug( "A date of an html page is not valid" );
             }
         }        
         return null;

@@ -45,7 +45,8 @@ import fr.paris.lutece.portal.service.message.AdminMessage;
 import fr.paris.lutece.portal.service.message.AdminMessageService;
 import fr.paris.lutece.portal.service.security.SecurityTokenService;
 import fr.paris.lutece.portal.service.template.AppTemplateService;
-import fr.paris.lutece.portal.service.util.AppLogService;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 import fr.paris.lutece.portal.service.util.AppPathService;
 import fr.paris.lutece.portal.service.workgroup.AdminWorkgroupService;
 import fr.paris.lutece.portal.web.constants.Messages;
@@ -53,7 +54,6 @@ import fr.paris.lutece.util.ReferenceItem;
 import fr.paris.lutece.util.ReferenceList;
 import fr.paris.lutece.util.html.AbstractPaginator;
 import fr.paris.lutece.util.html.HtmlTemplate;
-import fr.paris.lutece.util.http.SecurityUtil;
 import fr.paris.lutece.util.url.UrlItem;
 
 import java.util.Comparator;
@@ -78,6 +78,7 @@ import org.apache.commons.lang3.StringUtils;
 @Named
 public class HtmlPageJspBean extends AbstractManageHtmlPageJspBean <Integer, HtmlPage>
 {
+    private static final Logger LOGGER = LogManager.getLogger( );
     // Right
     public static final String RIGHT_MANAGE_HTMLPAGE = "HTMLPAGE_MANAGEMENT";
 
@@ -397,7 +398,7 @@ public class HtmlPageJspBean extends AbstractManageHtmlPageJspBean <Integer, Htm
         
         if ( !StringUtils.isNumeric( strHtmlPageId ) )
         {
-            AppLogService.error( " {} is not a valid html page id.", ( ) -> SecurityUtil.logForgingProtect( strHtmlPageId ) );
+            LOGGER.debug( "The html page to modify does not exist or its id is not a number" );
 
             return getManageHtmlPage( request );
         }
@@ -405,13 +406,13 @@ public class HtmlPageJspBean extends AbstractManageHtmlPageJspBean <Integer, Htm
         HtmlPage htmlPage = HtmlPageHome.findByPrimaryKey( Integer.parseInt( strHtmlPageId ), getPlugin( ) );
         if ( htmlPage == null )
         {
-            AppLogService.error( "{} is not a valid html page id.", ( ) -> SecurityUtil.logForgingProtect( strHtmlPageId ) );
+            LOGGER.debug( "The html page to modify does not exist or its id is not a number" );
 
             return getManageHtmlPage( request );
         }
         if ( !isAuthorized( htmlPage ) )
         {
-            AppLogService.error( "The html page {} belongs to a workgroup of another administrator.", strHtmlPageId );
+            LOGGER.error( "The html page {} belongs to a workgroup of another administrator.", strHtmlPageId );
 
             return getManageHtmlPage( request );
         }

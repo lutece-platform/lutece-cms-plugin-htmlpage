@@ -42,7 +42,9 @@ import fr.paris.lutece.portal.service.search.LuceneSearchEngine;
 import fr.paris.lutece.portal.service.search.SearchEngine;
 import fr.paris.lutece.portal.service.search.SearchItem;
 import fr.paris.lutece.portal.service.search.SearchResult;
-import fr.paris.lutece.portal.service.util.AppLogService;
+import fr.paris.lutece.portal.service.util.RepeatedErrorLog;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 
 import java.text.ParseException;
 import java.util.ArrayList;
@@ -79,6 +81,7 @@ import org.apache.lucene.store.Directory;
 @Named( "htmlpage.htmlpageSearchEngine" )
 public class HtmlPageSearchEngine implements SearchEngine
 {
+    private static final Logger LOGGER = LogManager.getLogger( );
     private static final Pattern PATTERN_HTMLPAGE_ID = Pattern.compile( "[?&]htmlpage_id=(\\d+)" );
 
     /**
@@ -126,7 +129,7 @@ public class HtmlPageSearchEngine implements SearchEngine
         }
         catch( Exception e )
         {
-            AppLogService.error( e.getMessage( ), e );
+            LOGGER.error( "The index of the html pages cannot be searched: {}", RepeatedErrorLog.describe( e ) );
         }
 
         return filterVisibleResults( convertList( listResults ), request );
@@ -186,7 +189,7 @@ public class HtmlPageSearchEngine implements SearchEngine
                 }
                 catch( ParseException e )
                 {
-                    AppLogService.error( "Bad Date Format for indexed item \"{}\" : {}", item.getTitle( ), e.getMessage( ) );
+                    LOGGER.error( "The date of the html page {} in the index is not valid", item.getId( ) );
                 }
             }
 
