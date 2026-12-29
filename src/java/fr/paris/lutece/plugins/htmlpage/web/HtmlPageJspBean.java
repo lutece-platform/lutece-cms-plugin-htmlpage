@@ -33,6 +33,7 @@
  */
 package fr.paris.lutece.plugins.htmlpage.web;
 
+import fr.paris.lutece.portal.service.security.SecurityRefusalLog;
 import fr.paris.lutece.plugins.htmlpage.business.HtmlPage;
 import fr.paris.lutece.plugins.htmlpage.business.HtmlPageHome;
 import fr.paris.lutece.plugins.htmlpage.service.EnumStatus;
@@ -412,7 +413,8 @@ public class HtmlPageJspBean extends AbstractManageHtmlPageJspBean <Integer, Htm
         }
         if ( !isAuthorized( htmlPage ) )
         {
-            LOGGER.warn( "The html page {} is refused to the administrator {}: it belongs to another workgroup", htmlPage.getId( ), getUser( ).getUserId( ) );
+            // it belongs to another workgroup
+            SecurityRefusalLog.log( SecurityRefusalLog.EVENT_ACCESS_DENIED, SecurityRefusalLog.REASON_NOT_ALLOWED, getUser( ).getAccessCode( ), request, "htmlpage:" + htmlPage.getId( ) );
 
             return getManageHtmlPage( request );
         }
