@@ -412,7 +412,7 @@ public class HtmlPageJspBean extends AbstractManageHtmlPageJspBean <Integer, Htm
         }
         if ( !isAuthorized( htmlPage ) )
         {
-            LOGGER.error( "The html page {} belongs to a workgroup of another administrator.", strHtmlPageId );
+            LOGGER.warn( "The html page {} is refused to the administrator {}: it belongs to another workgroup", htmlPage.getId( ), getUser( ).getUserId( ) );
 
             return getManageHtmlPage( request );
         }

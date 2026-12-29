@@ -82,6 +82,7 @@ import org.apache.lucene.store.Directory;
 public class HtmlPageSearchEngine implements SearchEngine
 {
     private static final Logger LOGGER = LogManager.getLogger( );
+    private static final RepeatedErrorLog SEARCH_ERRORS = new RepeatedErrorLog( LOGGER );
     private static final Pattern PATTERN_HTMLPAGE_ID = Pattern.compile( "[?&]htmlpage_id=(\\d+)" );
 
     /**
@@ -127,9 +128,14 @@ public class HtmlPageSearchEngine implements SearchEngine
                 listResults.add( si );
             }
         }
+        catch( org.apache.lucene.queryparser.classic.ParseException e )
+        {
+            // what the visitor typed is not a query of Lucene
+            LOGGER.debug( "The text searched in the html pages is not a valid query" );
+        }
         catch( Exception e )
         {
-            LOGGER.error( "The index of the html pages cannot be searched: {}", RepeatedErrorLog.describe( e ) );
+            SEARCH_ERRORS.errorWithoutMessages( "search", "The index of the html pages cannot be searched", e );
         }
 
         return filterVisibleResults( convertList( listResults ), request );
