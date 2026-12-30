@@ -53,7 +53,6 @@ import fr.paris.lutece.portal.service.workgroup.AdminWorkgroupService;
 import fr.paris.lutece.portal.web.constants.Messages;
 import fr.paris.lutece.util.ReferenceItem;
 import fr.paris.lutece.util.ReferenceList;
-import fr.paris.lutece.util.html.AbstractPaginator;
 import fr.paris.lutece.util.html.HtmlTemplate;
 import fr.paris.lutece.util.url.UrlItem;
 
@@ -131,8 +130,6 @@ public class HtmlPageJspBean extends AbstractManageHtmlPageJspBean <Integer, Htm
     private static final String JSP_MODIFY_HTMLPAGE = "jsp/admin/plugins/htmlpage/ModifyHtmlPage.jsp";
     private static final String JSP_REDIRECT_TO_MANAGE_HTMLPAGE = "ManageHtmlPage.jsp";
     
-    private List<Integer> _listIdHtmlPages;
-    
     @Inject 
     private IHtmlPageService _htmlPageService;
 
@@ -147,12 +144,10 @@ public class HtmlPageJspBean extends AbstractManageHtmlPageJspBean <Integer, Htm
     {
         setPageTitleProperty( PROPERTY_PAGE_TITLE_HTMLPAGE_LIST );
         
-        if ( request.getParameter( AbstractPaginator.PARAMETER_PAGE_INDEX) == null || _listIdHtmlPages == null || _listIdHtmlPages.isEmpty( ) )
-        {
-        	_listIdHtmlPages = getAuthorizedIdHtmlPagesList( );
-        }
+        // The pages are read again at each display, for the current user and his present workgroups
+        List<Integer> listIdHtmlPages = getAuthorizedIdHtmlPagesList( );
         
-        Map<String, Object> model = getPaginatedListModel( request, MARK_LIST_HTMLPAGE_LIST, _listIdHtmlPages, JSP_MANAGE_HTMLPAGE );
+        Map<String, Object> model = getPaginatedListModel( request, MARK_LIST_HTMLPAGE_LIST, listIdHtmlPages, JSP_MANAGE_HTMLPAGE );
         model.put( MARK_WORKGROUP_LABELS, getWorkgroupLabels( ) );
         model.put( SecurityTokenService.MARK_TOKEN, getSecurityTokenService( ).getToken( request, TEMPLATE_MANAGE_HTMLPAGE ) );
 

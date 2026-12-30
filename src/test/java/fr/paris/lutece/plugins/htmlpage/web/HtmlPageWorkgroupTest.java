@@ -34,7 +34,11 @@
 package fr.paris.lutece.plugins.htmlpage.web;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import java.util.List;
 
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -152,6 +156,37 @@ public class HtmlPageWorkgroupTest extends LuteceTestCase
 
         assertEquals( 0, HtmlPageHome.findAll( HtmlPageService.getPlugin( ) ).stream( )
                 .filter( htmlPage -> "htmlpage workgroup test created".equals( htmlPage.getDescription( ) ) ).count( ) );
+    }
+
+    /**
+     * The list of a page of the paginator is the one of the current user, with his present workgroups
+     */
+    @Test
+    public void testListOfAPaginatorPageFollowsTheUserAndHisWorkgroups( ) throws AccessDeniedException
+    {
+        AdminUser member = new AdminUser( );
+        member.setUserWorkgroups( List.of( WORKGROUP_OTHER ) );
+
+        assertTrue( getList( member, null ).contains( _htmlPage.getDescription( ) ), "first display, member of the workgroup" );
+        assertTrue( getList( member, "1" ).contains( _htmlPage.getDescription( ) ), "page of the paginator, member of the workgroup" );
+        assertFalse( getList( new AdminUser( ), "1" ).contains( _htmlPage.getDescription( ) ), "page of the paginator, another user" );
+
+        assertTrue( getList( member, null ).contains( _htmlPage.getDescription( ) ) );
+        member.setUserWorkgroups( List.of( ) );
+        assertFalse( getList( member, "1" ).contains( _htmlPage.getDescription( ) ), "page of the paginator, no longer a member" );
+    }
+
+    private String getList( AdminUser user, String strPageIndex ) throws AccessDeniedException
+    {
+        MockHttpServletRequest request = new MockHttpServletRequest( );
+        AdminUserUtils.registerAdminUserWithRight( request, user, HtmlPageJspBean.RIGHT_MANAGE_HTMLPAGE );
+        if ( strPageIndex != null )
+        {
+            request.setParameter( "page_index", strPageIndex );
+        }
+        _bean.init( request, HtmlPageJspBean.RIGHT_MANAGE_HTMLPAGE );
+
+        return _bean.getManageHtmlPage( request );
     }
 
     private MockHttpServletRequest getUserRequest( ) throws AccessDeniedException

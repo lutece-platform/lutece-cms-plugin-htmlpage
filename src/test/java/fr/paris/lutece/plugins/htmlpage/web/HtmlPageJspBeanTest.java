@@ -120,9 +120,6 @@ public class HtmlPageJspBeanTest extends LuteceTestCase
     {
         MockHttpServletRequest request = getUserRequest( );
         _bean.init( request, HtmlPageJspBean.RIGHT_MANAGE_HTMLPAGE );
-        java.lang.reflect.Field field = HtmlPageJspBean.class.getDeclaredField( "_listIdHtmlPages" );
-        field.setAccessible( true );
-        field.set( ( (org.jboss.weld.proxy.WeldClientProxy) _bean ).getMetadata( ).getContextualInstance( ), null );
         request.setParameter( "page_index", "1" );
 
         assertDoesNotThrow( ( ) -> _bean.getManageHtmlPage( request ) );
